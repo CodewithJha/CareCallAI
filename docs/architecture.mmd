@@ -1,0 +1,34 @@
+flowchart LR
+  subgraph phone [Patient]
+    PSTN[PSTN]
+  end
+  TW[Twilio Voice]
+  WS[Media Streams WSS]
+  subgraph pipecat [Pipecat Pipeline]
+    IN[Transport Input]
+    STT[Groq Whisper STT]
+    VAD[Silero VAD + Smart Turn]
+    LLM[Groq Llama 3.3 70B]
+    TTS[Edge TTS]
+    OUT[Transport Output]
+  end
+  PG[(Postgres)]
+  RD[(Redis Session)]
+  VEC[(Upstash Vector)]
+  SCH[APScheduler]
+  UI[Next.js Dashboard]
+
+  PSTN --> TW
+  TW --> WS
+  WS --> IN
+  IN --> STT
+  STT --> LLM
+  LLM --> TTS
+  TTS --> OUT
+  OUT --> TW
+  LLM --> PG
+  IN --> VAD
+  SCH --> TW
+  LLM --> RD
+  LLM --> VEC
+  UI --> PG
